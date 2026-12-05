@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Campus Atlas Helpdesk
 
 A fresh implementation of **Problem 1: Campus Helpdesk Assistant** from the supplied Assignment 2 PDF. It answers student questions from fictional campus policy documents, cites the matching section, routes work through three agents, and holds each draft for staff approval.
@@ -84,3 +85,6 @@ Real email receipt evidence requires your own test mailbox and SMTP/IMAP credent
 - `.env.example` - configuration names and safe placeholders.
 
 Do not commit `.env`, mailbox credentials, API keys, or the generated `data/helpdesk.db`.
+=======
+# Agentic-AI-
+>>>>>>> f85dfb8925c3549234337924ed67fd634394438b
