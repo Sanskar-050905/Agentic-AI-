@@ -117,7 +117,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-tab_ask, tab_review = st.tabs(["🧭  Ask the helpdesk", "✦  Staff review"])
+tab_ask, tab_history, tab_review = st.tabs(["🧭  Ask a question", "◷  My requests", "✦  Staff review"])
 
 with tab_ask:
     st.markdown('<div class="section-kicker">Choose an example or type your own question</div>', unsafe_allow_html=True)
@@ -176,6 +176,27 @@ with tab_ask:
         with st.expander("See the agent workflow"):
             for trace in item.get("trace", []):
                 st.write(f"• {trace}")
+
+with tab_history:
+    st.markdown('<div class="section-kicker">Track recent requests and copy their answers</div>', unsafe_allow_html=True)
+    history_id = st.text_input("Student ID", value=st.session_state.get("fresh_student_id", "demo-student"), key="history_student_id")
+    if api_online:
+        try:
+            history_response = requests.get(f"{API}/requests", params={"limit": 200}, timeout=5)
+            history_response.raise_for_status()
+            history = [row for row in history_response.json() if row.get("student_id") == history_id.strip()]
+            if not history:
+                st.info("No requests found for this student ID yet.")
+            for row in history:
+                with st.expander(f"{row['question']} · {row['status'].replace('_', ' ').title()}"):
+                    st.write(row["answer"])
+                    st.caption("Sources: " + ("; ".join(row.get("citations", [])) or "None retrieved"))
+                    st.caption(f"Request ID: {row['id']} · Updated: {row.get('updated_at', '')}")
+                    st.download_button("Download answer", row["answer"], file_name=f"campus-answer-{row['id'][:8]}.txt", key=f"download_{row['id']}")
+        except requests.RequestException as exc:
+            st.error(f"Could not load request history: {exc}")
+    else:
+        st.info("Start the helpdesk services to view request history.")
 
 with tab_review:
     st.markdown('<div class="section-kicker">Approve or reject a draft before any email is sent</div>', unsafe_allow_html=True)
